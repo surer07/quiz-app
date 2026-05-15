@@ -10,7 +10,7 @@ router.post('/users/login', userController.loginUser);
 router.delete('/users/logout', userController.logoutUser);
 router.post('/users/token', userController.getNewAccess);
 router.get('/stats', authenticateToken, userController.getUserStats);
-router.post('/stats', authenticateToken, userController.updateUserStats);
+router.put('/stats', authenticateToken, userController.updateUserStats);
 router.get('/leaderboard', authenticateToken, isAdmin, userController.getUsersStats);
 
 module.exports = router;

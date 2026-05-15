@@ -16,7 +16,15 @@ app.use(cors({
 
 app.use(express.json());
 
-app.use('/', userRoutes);
+app.use((req, res, next) => {
+    console.log("--- New Request ---");
+    console.log("Method:", req.method);
+    console.log("Path:", req.path);
+    console.log("Full URL:", req.originalUrl);
+    next();
+});
+
+app.use('/quizzes', userRoutes);
 app.use('/', adminRoutes);
 
 app.listen(process.env.PORT, () => {

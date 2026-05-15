@@ -1,5 +1,7 @@
 const User = require('../models/userModel')
+const RefreshToken = require('../models/refreshTokenModel');
 const jwt = require('jsonwebtoken')
+const bcrypt = require('bcrypt');
 
 const isProduction = process.env.NODE_ENV === 'production'
 
@@ -53,6 +55,9 @@ exports.updateUserStats = async (req, res) => {
         if (!updatedUser) {
             return res.status(404).json({ message: "User not found" });
         }
+        console.log("Updating Stats for User:", userId);
+        console.log("Changes received:", req.body);
+        console.log("Resulting User:", updatedUser);
         res.json({
             hp: updatedUser.hp,
             experience: updatedUser.experience
@@ -84,8 +89,8 @@ exports.createUser = async (req, res) => {
             email: req.body.email,
             role: req.body.role, 
             password: hashedPassword});
-        res.status(201).send()
-    } catch {
+        res.status(201).json({ message: "User created successfully" });
+    } catch (error) {
         console.error("DATABASE REGISTRATION ERROR:", error);
         res.status(400).json({ message: error.message });
     }
@@ -125,7 +130,7 @@ exports.loginUser = async (req, res) => {
     try {
         const user = await User.findOne({ email: email });
         if (user == null) {
-            return res.status(400).send('Cannot find the user');
+            return res.status(400).json('Cannot find the user');
         }
         const isMatch = await bcrypt.compare(password, user.password);
         if (isMatch) {
@@ -147,7 +152,7 @@ exports.loginUser = async (req, res) => {
             })
             res.json({ accessToken, "role": user.role});
         } else {
-            res.status(401).send('Invalid password');
+            res.status(401).json('Invalid password');
         }
     } catch (error) {
         console.error(error);
